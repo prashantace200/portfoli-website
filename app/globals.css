@@ -45,3 +45,57 @@ body {
 .font-headline {
   font-family: var(--font-manrope), sans-serif;
 }
+
+/* ── HeroArt: data-flow line animation ── */
+@keyframes dash-flow {
+  from { stroke-dashoffset: 24; }
+  to   { stroke-dashoffset: 0;  }
+}
+.line-flow {
+  animation: dash-flow 1.4s linear infinite;
+}
+.line-flow-slow {
+  animation: dash-flow 3s linear infinite;
+}
+.line-flow-reverse {
+  animation: dash-flow 2s linear infinite reverse;
+}
+
+/* ── HeroArt: outer ring rotation ── */
+@keyframes spin-cw {
+  from { transform: rotate(0deg);   }
+  to   { transform: rotate(360deg); }
+}
+@keyframes spin-ccw {
+  from { transform: rotate(0deg);    }
+  to   { transform: rotate(-360deg); }
+}
+.spin-slow {
+  animation: spin-cw 28s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.spin-reverse {
+  animation: spin-ccw 38s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Marquee keyframes */
+@keyframes marquee-left {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-33.333%); }
+}
+
+@keyframes marquee-right {
+  0%   { transform: translateX(-33.333%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-marquee-left {
+  animation: marquee-left linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right linear infinite;
+}

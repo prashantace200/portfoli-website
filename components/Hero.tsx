@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { personal } from "@/lib/data";
+import HeroArt from "./HeroArt";
 
 const containerVariants = {
   hidden: {},
@@ -57,158 +58,6 @@ function TypewriterCycle() {
   );
 }
 
-export default function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springX = useSpring(mouseX, { stiffness: 60, damping: 20 });
-  const springY = useSpring(mouseY, { stiffness: 60, damping: 20 });
-
-  const glowX = useTransform(springX, (v) => `${v}px`);
-  const glowY = useTransform(springY, (v) => `${v}px`);
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    mouseX.set(e.clientX - rect.left);
-    mouseY.set(e.clientY - rect.top);
-  };
-
-  return (
-    <section
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      className="relative min-h-screen flex items-center overflow-hidden"
-    >
-      {/* Mouse-tracking spotlight */}
-      <motion.div
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          background: "transparent",
-        }}
-      >
-        <motion.div
-          className="absolute w-[600px] h-[600px] rounded-full opacity-20"
-          style={{
-            left: glowX,
-            top: glowY,
-            transform: "translate(-50%, -50%)",
-            background:
-              "radial-gradient(circle, rgba(81,72,215,0.4) 0%, rgba(81,72,215,0.1) 50%, transparent 70%)",
-          }}
-        />
-      </motion.div>
-
-      {/* Grid background */}
-      <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#392cc1 1px, transparent 1px), linear-gradient(90deg, #392cc1 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
-        }}
-      />
-
-      {/* Floating orbs */}
-      <motion.div
-        className="pointer-events-none absolute right-16 top-32 w-72 h-72 rounded-full opacity-10"
-        style={{
-          background:
-            "radial-gradient(circle, #392cc1 0%, transparent 70%)",
-        }}
-        animate={{ scale: [1, 1.1, 1], y: [0, -20, 0] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="pointer-events-none absolute right-64 bottom-32 w-40 h-40 rounded-full opacity-10"
-        style={{
-          background:
-            "radial-gradient(circle, #7b2f00 0%, transparent 70%)",
-        }}
-        animate={{ scale: [1, 1.15, 1], y: [0, 15, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-      />
-
-      {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-8 py-32 w-full">
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="max-w-4xl"
-        >
-          {/* Badge */}
-          <motion.div variants={itemVariants} className="mb-10">
-            <motion.span
-              whileHover={{ scale: 1.05 }}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-tertiary-fixed text-tertiary rounded-full text-xs font-bold font-label tracking-widest uppercase cursor-default"
-            >
-              <span
-                className="material-symbols-outlined text-base leading-none"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                bolt
-              </span>
-              AI Product Strategy
-            </motion.span>
-          </motion.div>
-
-          {/* Headline */}
-          <motion.h1
-            variants={itemVariants}
-            className="text-6xl md:text-7xl lg:text-[6.5rem] font-extrabold tracking-tighter text-on-surface font-headline leading-[0.92] mb-8"
-          >
-            {personal.name}
-          </motion.h1>
-
-          {/* Typewriter line */}
-          <motion.p
-            variants={itemVariants}
-            className="text-xl md:text-2xl font-body text-on-surface-variant mb-3"
-          >
-            Building{" "}
-            <TypewriterCycle />
-          </motion.p>
-
-          {/* Subheadline */}
-          <motion.p
-            variants={itemVariants}
-            className="text-base md:text-lg text-on-surface-variant/70 font-body leading-relaxed max-w-xl mb-12"
-          >
-            {personal.headline}
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div variants={itemVariants} className="flex flex-wrap gap-4">
-            <MagneticButton href="#work" primary>
-              <span className="material-symbols-outlined text-sm">grid_view</span>
-              View Work
-            </MagneticButton>
-            <MagneticButton href="#contact">
-              <span className="material-symbols-outlined text-sm">mail</span>
-              Get in touch
-            </MagneticButton>
-          </motion.div>
-
-          {/* Scroll hint */}
-          <motion.div
-            variants={itemVariants}
-            className="mt-20 flex items-center gap-3 text-on-surface-variant/50"
-          >
-            <motion.div
-              className="w-px h-8 bg-outline-variant/40"
-              animate={{ scaleY: [1, 0.5, 1] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <span className="text-xs font-label uppercase tracking-widest">Scroll to explore</span>
-          </motion.div>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
 function MagneticButton({
   href,
   primary,
@@ -233,18 +82,13 @@ function MagneticButton({
     y.set((e.clientY - cy) * 0.25);
   };
 
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
   return (
     <motion.a
       ref={ref}
       href={href}
       style={{ x: springX, y: springY }}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseLeave={() => { x.set(0); y.set(0); }}
       whileTap={{ scale: 0.95 }}
       className={`inline-flex items-center gap-2 font-semibold px-8 py-3.5 rounded-[0.75rem] text-sm transition-shadow duration-300 ${
         primary
@@ -254,5 +98,146 @@ function MagneticButton({
     >
       {children}
     </motion.a>
+  );
+}
+
+export default function Hero() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springX = useSpring(mouseX, { stiffness: 60, damping: 20 });
+  const springY = useSpring(mouseY, { stiffness: 60, damping: 20 });
+  const glowX = useTransform(springX, (v) => `${v}px`);
+  const glowY = useTransform(springY, (v) => `${v}px`);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set(e.clientX - rect.left);
+    mouseY.set(e.clientY - rect.top);
+  };
+
+  return (
+    <section
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      className="relative min-h-screen flex items-center overflow-hidden"
+    >
+      {/* Mouse-tracking spotlight */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{ background: "transparent" }}
+      >
+        <motion.div
+          className="absolute w-[600px] h-[600px] rounded-full opacity-20"
+          style={{
+            left: glowX,
+            top: glowY,
+            transform: "translate(-50%, -50%)",
+            background:
+              "radial-gradient(circle, rgba(81,72,215,0.4) 0%, rgba(81,72,215,0.1) 50%, transparent 70%)",
+          }}
+        />
+      </motion.div>
+
+      {/* Grid background */}
+      <div
+        className="pointer-events-none absolute inset-0 z-0 opacity-[0.025]"
+        style={{
+          backgroundImage:
+            "linear-gradient(#392cc1 1px, transparent 1px), linear-gradient(90deg, #392cc1 1px, transparent 1px)",
+          backgroundSize: "60px 60px",
+        }}
+      />
+
+      {/* Main two-column layout */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-8 py-28 lg:py-0 lg:min-h-screen lg:flex lg:items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center w-full">
+
+          {/* ── Left: text content ── */}
+          <div className="lg:col-span-6 xl:col-span-6">
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="visible"
+            >
+              {/* Badge */}
+              <motion.div variants={itemVariants} className="mb-8">
+                <motion.span
+                  whileHover={{ scale: 1.05 }}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-tertiary-fixed text-tertiary rounded-full text-xs font-bold font-label tracking-widest uppercase cursor-default"
+                >
+                  <span
+                    className="material-symbols-outlined text-base leading-none"
+                    style={{ fontVariationSettings: "'FILL' 1" }}
+                  >
+                    bolt
+                  </span>
+                  AI Product Strategy
+                </motion.span>
+              </motion.div>
+
+              {/* Headline */}
+              <motion.h1
+                variants={itemVariants}
+                className="text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter text-on-surface font-headline leading-[0.92] mb-6"
+              >
+                {personal.name}
+              </motion.h1>
+
+              {/* Typewriter */}
+              <motion.p
+                variants={itemVariants}
+                className="text-xl md:text-2xl font-body text-on-surface-variant mb-3"
+              >
+                Building{" "}
+                <TypewriterCycle />
+              </motion.p>
+
+              {/* Subheadline */}
+              <motion.p
+                variants={itemVariants}
+                className="text-base md:text-lg text-on-surface-variant/70 font-body leading-relaxed max-w-lg mb-10"
+              >
+                {personal.headline}
+              </motion.p>
+
+              {/* CTAs */}
+              <motion.div variants={itemVariants} className="flex flex-wrap gap-4">
+                <MagneticButton href="#work" primary>
+                  <span className="material-symbols-outlined text-sm">grid_view</span>
+                  View Work
+                </MagneticButton>
+                <MagneticButton href="#contact">
+                  <span className="material-symbols-outlined text-sm">mail</span>
+                  Get in touch
+                </MagneticButton>
+              </motion.div>
+
+              {/* Scroll hint */}
+              <motion.div
+                variants={itemVariants}
+                className="mt-16 flex items-center gap-3 text-on-surface-variant/40"
+              >
+                <motion.div
+                  className="w-px h-8 bg-outline-variant/40"
+                  animate={{ scaleY: [1, 0.5, 1] }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                />
+                <span className="text-xs font-label uppercase tracking-widest">
+                  Scroll to explore
+                </span>
+              </motion.div>
+            </motion.div>
+          </div>
+
+          {/* ── Right: animated art ── */}
+          <div className="lg:col-span-6 xl:col-span-6 flex items-center justify-center lg:justify-end">
+            <HeroArt />
+          </div>
+
+        </div>
+      </div>
+    </section>
   );
 }
